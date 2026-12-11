@@ -74,7 +74,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.recovery_ref != ''
     uses: ./.github/workflows/publish.yml
     with:
-      ref: ${{ inputs.recovery_ref }}
+      ref: master
+      release_ref: ${{ inputs.recovery_ref }}
     permissions:
       id-token: write
       contents: write

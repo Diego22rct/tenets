@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { createRequire } from "node:module";
+import { chmodSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import process from "node:process";
 
@@ -29,6 +30,17 @@ try {
     `tenets: the native package ${packageName} is missing; reinstall @diego22rct/tenets for ${key}`,
   );
   process.exit(1);
+}
+
+if (process.platform !== "win32") {
+  try {
+    chmodSync(binaryPath, 0o755);
+  } catch (error) {
+    console.error(
+      `tenets: could not make native binary executable: ${error.message}`,
+    );
+    process.exit(1);
+  }
 }
 
 const result = spawnSync(binaryPath, process.argv.slice(2), {

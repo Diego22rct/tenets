@@ -11,9 +11,13 @@ on:
   workflow_call:
     inputs:
       ref:
-        description: "Tag to build and publish"
+        description: "Git ref to build"
         type: string
         required: true
+      release_ref:
+        description: "Existing release tag to publish"
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -92,6 +96,8 @@ jobs:
   stage-packages:
     needs: build-native
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -113,7 +119,7 @@ jobs:
       - name: Select package version
         id: version
         env:
-          RELEASE_REF: ${{ inputs.ref || github.ref_name }}
+          RELEASE_REF: ${{ inputs.release_ref || inputs.ref || github.ref_name }}
           BOOTSTRAP_VERSION: ${{ inputs.bootstrap_version }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
@@ -158,11 +164,13 @@ jobs:
         with:
           name: tenets-release-stage
           path: release-stage
+      - name: Restore executable permissions on native binaries
+        run: find release-stage/platforms -type f -name tenets -exec chmod 755 {} +
       - name: Publish platform packages
         env:
-          RELEASE_REF: ${{ inputs.ref || github.ref_name }}
+          PACKAGE_VERSION: ${{ needs.stage-packages.outputs.version }}
         run: |
-          version="${RELEASE_REF#v}"
+          version="$PACKAGE_VERSION"
           for package in release-stage/platforms/*; do
             name=$(node -p "require('./$package/package.json').name")
             if npm view "$name@$version" version >/dev/null 2>&1; then
@@ -215,7 +223,7 @@ jobs:
         run: node ./release-smoke/node_modules/@diego22rct/tenets/bin/tenets.js --help
 
   publish-root-and-assets:
-    needs: smoke-installed-packages
+    needs: [stage-packages, smoke-installed-packages]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -242,9 +250,9 @@ jobs:
           merge-multiple: true
       - name: Publish root package
         env:
-          RELEASE_REF: ${{ inputs.ref || github.ref_name }}
+          PACKAGE_VERSION: ${{ needs.stage-packages.outputs.version }}
         run: |
-          version="${RELEASE_REF#v}"
+          version="$PACKAGE_VERSION"
           if npm view "@diego22rct/tenets@$version" version >/dev/null 2>&1; then
             echo "@diego22rct/tenets@$version already exists; keeping the published package"
           else
@@ -253,7 +261,7 @@ jobs:
       - name: Attach standalone binaries to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_REF: ${{ inputs.ref || github.ref_name }}
+          RELEASE_REF: ${{ inputs.release_ref || inputs.ref || github.ref_name }}
         run: |
           find release-input -type f ! -name '*.exe' -exec chmod 755 {} +
           for platform in release-input/*; do
