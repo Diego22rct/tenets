@@ -67,11 +67,8 @@ jobs:
           cargo clippy --locked --manifest-path rust/app/Cargo.toml --all-targets -- -D warnings
       - name: Test core
         run: cargo test --locked --manifest-path rust/tenets-core/Cargo.toml
-      - name: Test CLI and recorded behavior (Windows x64 snapshots)
-        if: matrix.platform == 'win32-x64'
-        run: cargo test --locked --manifest-path rust/app/Cargo.toml
-      - name: Test CLI unit tests on other targets
-        if: matrix.platform != 'win32-x64'
+      # Golden JSON snapshots include escaped Windows temp paths; run portable CLI unit tests on all native runners.
+      - name: Test CLI unit tests
         run: cargo test --locked --manifest-path rust/app/Cargo.toml --bin tenets
       - name: Build release binary
         env:
