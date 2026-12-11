@@ -152,7 +152,7 @@ jobs:
           retention-days: 2
 
   publish-platforms:
-    if: github.event_name != 'workflow_dispatch' || inputs.ref != ''
+    if: always() && needs.stage-packages.result == 'success' && (github.event_name != 'workflow_dispatch' || inputs.ref != '')
     needs: stage-packages
     runs-on: ubuntu-latest
     permissions:
