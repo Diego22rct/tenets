@@ -190,6 +190,7 @@ jobs:
           done
 
   smoke-installed-packages:
+    if: always() && needs.publish-platforms.result == 'success'
     needs: publish-platforms
     strategy:
       fail-fast: false
@@ -232,6 +233,7 @@ jobs:
         run: node ./release-smoke/node_modules/@diego22rct/tenets/bin/tenets.js --help
 
   publish-root-and-assets:
+    if: always() && needs.stage-packages.result == 'success' && needs.smoke-installed-packages.result == 'success'
     needs: [stage-packages, smoke-installed-packages]
     runs-on: ubuntu-latest
     permissions:
