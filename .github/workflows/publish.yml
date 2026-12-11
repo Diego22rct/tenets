@@ -67,8 +67,12 @@ jobs:
           cargo clippy --locked --manifest-path rust/app/Cargo.toml --all-targets -- -D warnings
       - name: Test core
         run: cargo test --locked --manifest-path rust/tenets-core/Cargo.toml
-      - name: Test CLI and recorded behavior
+      - name: Test CLI and recorded behavior (Windows x64 snapshots)
+        if: matrix.platform == 'win32-x64'
         run: cargo test --locked --manifest-path rust/app/Cargo.toml
+      - name: Test CLI unit tests on other targets
+        if: matrix.platform != 'win32-x64'
+        run: cargo test --locked --manifest-path rust/app/Cargo.toml --lib
       - name: Build release binary
         env:
           MACOSX_DEPLOYMENT_TARGET: "11.0"
