@@ -18,12 +18,17 @@ on:
         description: "Existing release tag to publish"
         type: string
         required: false
+      artifacts_run_id:
+        description: "Run ID whose native build artifacts should be reused"
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 jobs:
   build-native:
+    if: inputs.artifacts_run_id == ''
     name: Build ${{ matrix.platform }}
     strategy:
       fail-fast: false
@@ -94,6 +99,7 @@ jobs:
           retention-days: 2
 
   stage-packages:
+    if: always() && (needs.build-native.result == 'success' || needs.build-native.result == 'skipped')
     needs: build-native
     runs-on: ubuntu-latest
     outputs:
@@ -116,6 +122,9 @@ jobs:
           pattern: tenets-bin-*
           path: release-input
           merge-multiple: true
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.artifacts_run_id || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Select package version
         id: version
         env:
@@ -256,7 +265,7 @@ jobs:
           if npm view "@diego22rct/tenets@$version" version >/dev/null 2>&1; then
             echo "@diego22rct/tenets@$version already exists; keeping the published package"
           else
-            npm publish release-stage/root --access public --provenance
+            npm publish ./release-stage/root --access public --provenance
           fi
       - name: Attach standalone binaries to GitHub Release
         env:

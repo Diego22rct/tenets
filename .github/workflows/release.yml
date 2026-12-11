@@ -10,6 +10,10 @@ on:
         description: "Existing release tag to complete without creating a new version"
         type: string
         required: false
+      reuse_build_run_id:
+        description: "Optional successful run with native binaries to reuse"
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -76,6 +80,7 @@ jobs:
     with:
       ref: master
       release_ref: ${{ inputs.recovery_ref }}
+      artifacts_run_id: ${{ inputs.reuse_build_run_id }}
     permissions:
       id-token: write
       contents: write
