@@ -127,8 +127,8 @@ jobs:
         run: node scripts/stage-rust-npm-release.mjs --version "${{ steps.version.outputs.version }}" --artifacts release-input --out release-stage
       - name: Verify npm package contents
         run: |
-          for package in release-stage/platforms/*; do npm pack --dry-run "$package"; done
-          npm pack --dry-run release-stage/root
+          for package in release-stage/platforms/*; do npm pack --dry-run "./$package"; done
+          npm pack --dry-run ./release-stage/root
       - uses: actions/upload-artifact@v4
         with:
           name: tenets-release-stage
