@@ -117,7 +117,7 @@ jobs:
           BOOTSTRAP_VERSION: ${{ inputs.bootstrap_version }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
-          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+          if [[ "$EVENT_NAME" == "workflow_dispatch" && -n "$BOOTSTRAP_VERSION" ]]; then
             version="$BOOTSTRAP_VERSION"
           else
             version="${RELEASE_REF#v}"
@@ -137,7 +137,7 @@ jobs:
           retention-days: 2
 
   publish-platforms:
-    if: github.event_name != 'workflow_dispatch'
+    if: github.event_name != 'workflow_dispatch' || inputs.ref != ''
     needs: stage-packages
     runs-on: ubuntu-latest
     permissions:
@@ -200,8 +200,16 @@ jobs:
         with:
           name: tenets-release-stage
           path: release-stage
+      - name: Pack staged root package
+        id: root-package
+        shell: bash
+        run: |
+          mkdir -p release-smoke
+          tarball="$(npm pack ./release-stage/root --pack-destination release-smoke --silent)"
+          echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
       - name: Install staged root package with the registry native dependency
-        run: npm install --prefix release-smoke ./release-stage/root
+        shell: bash
+        run: npm install --prefix release-smoke "./release-smoke/${{ steps.root-package.outputs.tarball }}"
       - name: Run the installed npm launcher
         shell: bash
         run: node ./release-smoke/node_modules/@diego22rct/tenets/bin/tenets.js --help

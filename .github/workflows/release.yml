@@ -4,13 +4,19 @@ on:
   push:
     branches:
       - master
+  workflow_dispatch:
+    inputs:
+      recovery_ref:
+        description: "Existing release tag to complete without creating a new version"
+        type: string
+        required: false
 
 permissions:
   contents: write
 
 jobs:
   tag:
-    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.bump.outputs.version }}
@@ -55,10 +61,20 @@ jobs:
         run: gh release create "${{ steps.bump.outputs.version }}" --generate-notes
 
   publish:
+    if: github.event_name == 'push'
     needs: tag
     uses: ./.github/workflows/publish.yml
     with:
       ref: ${{ needs.tag.outputs.version }}
+    permissions:
+      id-token: write
+      contents: write
+
+  publish-recovery:
+    if: github.event_name == 'workflow_dispatch' && inputs.recovery_ref != ''
+    uses: ./.github/workflows/publish.yml
+    with:
+      ref: ${{ inputs.recovery_ref }}
     permissions:
       id-token: write
       contents: write
