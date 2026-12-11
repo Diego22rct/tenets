@@ -1,6 +1,6 @@
 {
   "name": "@diego22rct/tenets",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "private": true,
   "description": "Polyglot static analysis CLI for TypeScript, JavaScript, Python, and Go, with a JavaScript API",
   "license": "MIT",
