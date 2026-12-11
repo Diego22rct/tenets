@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["src/used.ts", "--format", "a b"]
+status.code = 1
+fs.sandbox = true
+fs.base = "trap-178-src-used-ts.in"

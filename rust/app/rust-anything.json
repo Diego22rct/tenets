@@ -1,0 +1,21 @@
+{
+  "schema": "rust-anything/front-door@1",
+  "name": "index",
+  "commands": [
+    "install",
+    "nonexistent"
+  ],
+  "units": [
+    {
+      "name": "cli",
+      "crate": "cli-rs",
+      "path": "../cli-rs",
+      "commands": [
+        "index",
+        "install"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_CLI"
+    }
+  ],
+  "lifted": true
+}

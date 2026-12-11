@@ -1,0 +1,4 @@
+bin.name = "index"
+args = ["./does-not-exist-xyz"]
+status.code = 2
+fs.sandbox = true

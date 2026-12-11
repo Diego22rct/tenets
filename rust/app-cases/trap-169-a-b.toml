@@ -1,0 +1,4 @@
+bin.name = "index"
+args = ["a b"]
+status.code = 2
+fs.sandbox = true

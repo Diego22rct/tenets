@@ -1,35 +1,256 @@
-name: Publish Package
+name: Build and publish Rust CLI packages
 
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
+    inputs:
+      bootstrap_version:
+        description: "Existing root npm version used to create the first platform packages"
+        type: string
+        required: true
+        default: "0.5.4"
   workflow_call:
     inputs:
       ref:
-        description: 'Tag to publish'
+        description: "Tag to build and publish"
         type: string
         required: true
 
 permissions:
-  id-token: write
   contents: read
 
 jobs:
-  publish:
+  build-native:
+    name: Build ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            binary: tenets
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            binary: tenets
+          - platform: darwin-x64
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+            binary: tenets
+          - platform: darwin-arm64
+            runner: macos-latest
+            target: aarch64-apple-darwin
+            binary: tenets
+          - platform: win32-x64
+            runner: windows-latest
+            target: x86_64-pc-windows-msvc
+            binary: tenets.exe
+          - platform: win32-arm64
+            runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            binary: tenets.exe
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Check Rust formatting
+        run: |
+          cargo fmt --manifest-path rust/tenets-core/Cargo.toml --check
+          cargo fmt --manifest-path rust/app/Cargo.toml --check
+      - name: Lint Rust crates
+        run: |
+          cargo clippy --locked --manifest-path rust/tenets-core/Cargo.toml --all-targets -- -D warnings
+          cargo clippy --locked --manifest-path rust/app/Cargo.toml --all-targets -- -D warnings
+      - name: Test core
+        run: cargo test --locked --manifest-path rust/tenets-core/Cargo.toml
+      - name: Test CLI and recorded behavior
+        run: cargo test --locked --manifest-path rust/app/Cargo.toml
+      - name: Build release binary
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: cargo build --locked --release --manifest-path rust/app/Cargo.toml --target ${{ matrix.target }}
+      - name: Smoke-test release binary on its target runner
+        shell: bash
+        run: ./rust/app/target/${{ matrix.target }}/release/${{ matrix.binary }} --help
+      - name: Stage binary artifact
+        shell: bash
+        run: |
+          mkdir -p "release-input/${{ matrix.platform }}"
+          cp "rust/app/target/${{ matrix.target }}/release/${{ matrix.binary }}" "release-input/${{ matrix.platform }}/${{ matrix.binary }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tenets-bin-${{ matrix.platform }}
+          path: release-input
+          if-no-files-found: error
+          retention-days: 2
+
+  stage-packages:
+    needs: build-native
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.ref || github.ref }}
-
       - uses: actions/setup-node@v6
         with:
-          node-version: '26'
-          registry-url: 'https://registry.npmjs.org'
+          node-version: "26"
           package-manager-cache: false
-      - run: npm i -g npm@latest   # OIDC trusted publishing needs npm >= 11.5.1
       - run: npm ci
       - run: npm test
-      - run: npm run build --if-present
-      - run: npm publish
+        env:
+          NO_COLOR: ""
+      - run: npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tenets-bin-*
+          path: release-input
+          merge-multiple: true
+      - name: Select package version
+        id: version
+        env:
+          RELEASE_REF: ${{ inputs.ref || github.ref_name }}
+          BOOTSTRAP_VERSION: ${{ inputs.bootstrap_version }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            version="$BOOTSTRAP_VERSION"
+          else
+            version="${RELEASE_REF#v}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Stage npm packages
+        run: node scripts/stage-rust-npm-release.mjs --version "${{ steps.version.outputs.version }}" --artifacts release-input --out release-stage
+      - name: Verify npm package contents
+        run: |
+          for package in release-stage/platforms/*; do npm pack --dry-run "$package"; done
+          npm pack --dry-run release-stage/root
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tenets-release-stage
+          path: release-stage
+          if-no-files-found: error
+          retention-days: 2
+
+  publish-platforms:
+    if: github.event_name != 'workflow_dispatch'
+    needs: stage-packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "26"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+      - name: Upgrade npm for trusted publishing
+        run: npm install --global npm@latest
+      - uses: actions/download-artifact@v4
+        with:
+          name: tenets-release-stage
+          path: release-stage
+      - name: Publish platform packages
+        env:
+          RELEASE_REF: ${{ inputs.ref || github.ref_name }}
+        run: |
+          version="${RELEASE_REF#v}"
+          for package in release-stage/platforms/*; do
+            name=$(node -p "require('./$package/package.json').name")
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version already exists; keeping the published package"
+            else
+              npm publish "$package" --access public --provenance
+            fi
+          done
+
+  smoke-installed-packages:
+    needs: publish-platforms
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            platform: linux-x64
+          - runner: ubuntu-24.04-arm
+            platform: linux-arm64
+          - runner: macos-15-intel
+            platform: darwin-x64
+          - runner: macos-latest
+            platform: darwin-arm64
+          - runner: windows-latest
+            platform: win32-x64
+          - runner: windows-11-arm
+            platform: win32-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "26"
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: tenets-release-stage
+          path: release-stage
+      - name: Install staged root package with the registry native dependency
+        run: npm install --prefix release-smoke ./release-stage/root
+      - name: Run the installed npm launcher
+        shell: bash
+        run: node ./release-smoke/node_modules/@diego22rct/tenets/bin/tenets.js --help
+
+  publish-root-and-assets:
+    needs: smoke-installed-packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "26"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+      - name: Upgrade npm for trusted publishing
+        run: npm install --global npm@latest
+      - uses: actions/download-artifact@v4
+        with:
+          name: tenets-release-stage
+          path: release-stage
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tenets-bin-*
+          path: release-input
+          merge-multiple: true
+      - name: Publish root package
+        env:
+          RELEASE_REF: ${{ inputs.ref || github.ref_name }}
+        run: |
+          version="${RELEASE_REF#v}"
+          if npm view "@diego22rct/tenets@$version" version >/dev/null 2>&1; then
+            echo "@diego22rct/tenets@$version already exists; keeping the published package"
+          else
+            npm publish release-stage/root --access public --provenance
+          fi
+      - name: Attach standalone binaries to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_REF: ${{ inputs.ref || github.ref_name }}
+        run: |
+          find release-input -type f ! -name '*.exe' -exec chmod 755 {} +
+          for platform in release-input/*; do
+            name="${platform##*/}"
+            tar -czf "tenets-${name}.tar.gz" -C "$platform" .
+          done
+          sha256sum tenets-*.tar.gz > SHA256SUMS
+          gh release view "$RELEASE_REF" || gh release create "$RELEASE_REF" --generate-notes
+          gh release upload "$RELEASE_REF" tenets-*.tar.gz SHA256SUMS --clobber

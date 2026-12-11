@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["👨‍👩‍👧 family", "--fail-on", "info"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-216-family.in"

@@ -1,0 +1,5 @@
+bin.name = "index"
+args = [".", "--format", "é"]
+status.code = 0
+fs.sandbox = true
+fs.base = "trap-164.in"

@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["straße", "--format", "json"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-191-stra-e.in"

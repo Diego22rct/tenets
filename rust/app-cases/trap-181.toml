@@ -1,0 +1,5 @@
+bin.name = "index"
+args = [".", "--fail-on", "İstanbul"]
+status.code = 0
+fs.sandbox = true
+fs.base = "trap-181.in"

@@ -1,0 +1,4 @@
+bin.name = "index"
+args = ["straße"]
+status.code = 2
+fs.sandbox = true

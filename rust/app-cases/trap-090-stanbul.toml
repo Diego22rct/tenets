@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["İstanbul"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-090-stanbul.in"

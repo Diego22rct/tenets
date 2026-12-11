@@ -1,0 +1,7 @@
+{"fn":"analyze","args":[{"path":"C:\\Dev\\tools\\best-practices\\package.json"}]}
+{"fn":"analyze","args":[{"path":"C:\\Dev\\tools\\best-practices\\src\\core\\score.ts"}]}
+{"fn":"analyze","args":[{"path":"C:\\Dev\\tools\\best-practices\\src\\core\\rules"}]}
+{"fn":"analyze","args":[{"path":"C:\\Dev\\tools\\best-practices\\src"}]}
+{"fn":"detectProjectFrameworks","args":["C:\\Dev\\tools\\best-practices",null]}
+{"fn":"computeScore","args":[[{"severity":"info"},{"severity":"warning"},{"severity":"error"}],100]}
+{"fn":"computeScore","args":[[{"severity":"warning"}],0]}

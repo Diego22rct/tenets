@@ -1,0 +1,5 @@
+bin.name = "index"
+args = [".", "--format", "日本語"]
+status.code = 0
+fs.sandbox = true
+fs.base = "trap-100.in"

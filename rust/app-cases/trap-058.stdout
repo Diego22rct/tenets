@@ -1,0 +1,5 @@
+[CWD]\src\unused.ts:
+  [warning] yagni/unused-export :1
+    Export 'neverUsed' is not imported anywhere in the analyzed set
+tenets: 1 finding(s), 1000 findings/KLOC ██████████
+tenets: framework: not specialized (generic rules applied)

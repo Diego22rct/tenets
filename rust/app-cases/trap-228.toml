@@ -1,0 +1,5 @@
+bin.name = "index"
+args = [".", "--format", "👨‍👩‍👧 family"]
+status.code = 0
+fs.sandbox = true
+fs.base = "trap-228.in"

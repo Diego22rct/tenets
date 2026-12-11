@@ -1,0 +1,5 @@
+bin.name = "index"
+args = [".", "--fail-on", "ılık ırmak"]
+status.code = 0
+fs.sandbox = true
+fs.base = "trap-209.in"

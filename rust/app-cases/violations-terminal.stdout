@@ -1,0 +1,23 @@
+[CWD]\src\bad.ts:
+  [warning] kiss/nesting-depth :23
+    Function 'deepNest' nests 5 levels deep, exceeding the 4-level threshold
+  [warning] dry/exact-duplicate :38
+    Function 'dupOne' duplicates the body of: dupTwo
+  [warning] dry/exact-duplicate :45
+    Function 'dupTwo' duplicates the body of: dupOne
+  [warning] srp/class-method-count :9
+    Class 'BigClass' has 11 methods, exceeding the 10-method threshold
+  [info] dip/direct-instantiation :10
+    Direct instantiation of 'Helper' inside a class method bypasses dependency injection
+  [warning] yagni/unused-export :9
+    Export 'BigClass' is not imported anywhere in the analyzed set
+  [warning] yagni/unused-export :23
+    Export 'deepNest' is not imported anywhere in the analyzed set
+  [warning] yagni/unused-export :38
+    Export 'dupOne' is not imported anywhere in the analyzed set
+  [warning] yagni/unused-export :45
+    Export 'dupTwo' is not imported anywhere in the analyzed set
+  [info] yagni/single-impl-interface :9
+    Interface 'OnlyOne' has only one implementation: 'BigClass'
+tenets: 10 finding(s), 520 findings/KLOC ██████████
+tenets: framework: not specialized (generic rules applied)

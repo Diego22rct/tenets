@@ -19,18 +19,32 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: '26'
+          node-version: "26"
           package-manager-cache: false
 
       - run: npm ci
       - run: npm test
+        env:
+          NO_COLOR: ""
+
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check Rust formatting
+        run: |
+          cargo fmt --manifest-path rust/tenets-core/Cargo.toml --check
+          cargo fmt --manifest-path rust/app/Cargo.toml --check
+      - name: Lint Rust crates
+        run: |
+          cargo clippy --locked --manifest-path rust/tenets-core/Cargo.toml --all-targets -- -D warnings
+          cargo clippy --locked --manifest-path rust/app/Cargo.toml --all-targets -- -D warnings
+      - run: cargo test --locked --manifest-path rust/tenets-core/Cargo.toml
+      - run: cargo test --locked --manifest-path rust/app/Cargo.toml
 
       - name: Bump version and tag
         id: bump
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          version=$(npm version patch -m "chore: release v%s [skip ci]")
+          version=$(npm version minor -m "chore: release v%s [skip ci]")
           git push --follow-tags
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
@@ -46,4 +60,4 @@ jobs:
       ref: ${{ needs.tag.outputs.version }}
     permissions:
       id-token: write
-      contents: read
+      contents: write

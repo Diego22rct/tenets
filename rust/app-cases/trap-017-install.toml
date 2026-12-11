@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["install", "héllo wörld"]
+status.code = 1
+fs.sandbox = true
+fs.base = "trap-017-install.in"

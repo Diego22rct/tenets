@@ -1,0 +1,78 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Dev\\tools\\best-practices",
+  "unit": "src/core/",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "core-rs",
+  "exports": [
+    {
+      "name": "analyze",
+      "file": "src/core/analyze.ts",
+      "line": 22,
+      "params": [
+        {
+          "name": "options",
+          "ts_type": "AnalyzeOptions",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Promise<AnalysisResult>",
+      "is_async": true,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "detectProjectFrameworks",
+      "file": "src/core/detect-framework.ts",
+      "line": 26,
+      "params": [
+        {
+          "name": "rootPath",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "facts",
+          "ts_type": "FactsForDetection",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "ProjectFrameworkDetection",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "computeScore",
+      "file": "src/core/score.ts",
+      "line": 5,
+      "params": [
+        {
+          "name": "findings",
+          "ts_type": "Finding[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "totalLoc",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

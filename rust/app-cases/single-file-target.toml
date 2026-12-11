@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["src/used.ts", "--format", "json"]
+status.code = 1
+fs.sandbox = true
+fs.base = "single-file-target.in"

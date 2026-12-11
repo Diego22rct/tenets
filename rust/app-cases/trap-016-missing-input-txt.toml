@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["missing-input.txt"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-016-missing-input-txt.in"

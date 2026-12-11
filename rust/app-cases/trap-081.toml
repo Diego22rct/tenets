@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["日本語", "--format", "json"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-081.in"

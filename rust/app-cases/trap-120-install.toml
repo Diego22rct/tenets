@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["install", "straße"]
+status.code = 1
+fs.sandbox = true
+fs.base = "trap-120-install.in"

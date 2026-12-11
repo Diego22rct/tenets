@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["👍🏽 thumbs"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-026-thumbs.in"

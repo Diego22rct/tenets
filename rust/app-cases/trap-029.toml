@@ -1,0 +1,5 @@
+bin.name = "index"
+args = [".", "--format", "héllo wörld"]
+status.code = 0
+fs.sandbox = true
+fs.base = "trap-029.in"

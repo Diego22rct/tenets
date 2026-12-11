@@ -1,0 +1,1 @@
+tenets: failed to analyze 'notes.txt': 'notes.txt' is not a supported source file (.ts, .tsx, .js, .jsx, .mjs, .cjs, .py, .go)

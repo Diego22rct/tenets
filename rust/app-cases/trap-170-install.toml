@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["install", "a b"]
+status.code = 1
+fs.sandbox = true
+fs.base = "trap-170-install.in"

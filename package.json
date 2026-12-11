@@ -1,7 +1,8 @@
 {
   "name": "@diego22rct/tenets",
   "version": "0.5.4",
-  "description": "Static analysis CLI for SOLID/DRY/KISS/YAGNI violations in Angular, NestJS, HonoJS, and Next.js codebases",
+  "private": true,
+  "description": "Polyglot static analysis CLI for TypeScript, JavaScript, Python, and Go, with a JavaScript API",
   "license": "MIT",
   "repository": {
     "type": "git",

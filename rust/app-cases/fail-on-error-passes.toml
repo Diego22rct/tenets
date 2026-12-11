@@ -1,0 +1,5 @@
+bin.name = "index"
+args = [".", "--fail-on=error"]
+status.code = 0
+fs.sandbox = true
+fs.base = "fail-on-error-passes.in"

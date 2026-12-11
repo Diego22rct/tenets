@@ -1,0 +1,102 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Dev\\tools\\best-practices",
+  "unit": "src/cli/",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "cli-rs",
+  "exports": [
+    {
+      "name": "isSubcommand",
+      "file": "src/cli/allowedCommands.ts",
+      "line": 8,
+      "params": [
+        {
+          "name": "command",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "command is (typeof SUBCOMMANDS)[number]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "looksLikeSubcommand",
+      "file": "src/cli/allowedCommands.ts",
+      "line": 12,
+      "params": [
+        {
+          "name": "arg",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "unknownCommandMessage",
+      "file": "src/cli/allowedCommands.ts",
+      "line": 16,
+      "params": [
+        {
+          "name": "command",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parseCliArgs",
+      "file": "src/cli/args.ts",
+      "line": 4,
+      "params": [
+        {
+          "name": "argv",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "CliOptions",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "runCli",
+      "file": "src/cli/run.ts",
+      "line": 6,
+      "params": [
+        {
+          "name": "argv",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Promise<CliResult>",
+      "is_async": true,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

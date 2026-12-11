@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["a b", "--format=json"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-159-a-b.in"

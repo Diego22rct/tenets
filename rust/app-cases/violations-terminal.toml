@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["."]
+status.code = 1
+fs.sandbox = true
+fs.base = "violations-terminal.in"

@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["."]
+status.code = 0
+fs.sandbox = true
+fs.base = "fail-on-default-ignores-info.in"

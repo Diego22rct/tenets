@@ -1,0 +1,4 @@
+bin.name = "index"
+args = ["nonexistent", "--format", "héllo wörld", "--help"]
+status.code = 0
+fs.sandbox = true

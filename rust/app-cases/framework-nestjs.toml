@@ -1,0 +1,5 @@
+bin.name = "index"
+args = [".", "--format", "json"]
+status.code = 0
+fs.sandbox = true
+fs.base = "framework-nestjs.in"

@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["src/used.ts", "--format", "straße"]
+status.code = 1
+fs.sandbox = true
+fs.base = "trap-133-src-used-ts.in"

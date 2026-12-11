@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["notes.txt"]
+status.code = 2
+fs.sandbox = true
+fs.base = "error-non-ts-file.in"

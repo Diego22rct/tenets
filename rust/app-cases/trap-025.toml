@@ -1,0 +1,5 @@
+bin.name = "index"
+args = [".", "--fail-on", "héllo wörld"]
+status.code = 0
+fs.sandbox = true
+fs.base = "trap-025.in"

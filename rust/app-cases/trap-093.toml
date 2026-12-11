@@ -1,0 +1,5 @@
+bin.name = "index"
+args = [".", "--fail-on", "日本語"]
+status.code = 0
+fs.sandbox = true
+fs.base = "trap-093.in"

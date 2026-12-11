@@ -1,0 +1,5 @@
+bin.name = "index"
+args = [".", "--format", "straße"]
+status.code = 0
+fs.sandbox = true
+fs.base = "trap-200.in"

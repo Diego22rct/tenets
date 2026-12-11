@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["héllo wörld", "--format", "json"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-010-h-llo-w-rld.in"

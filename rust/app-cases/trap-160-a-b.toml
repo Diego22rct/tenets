@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["a b", "--fail-on=error"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-160-a-b.in"

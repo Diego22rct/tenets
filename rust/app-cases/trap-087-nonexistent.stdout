@@ -1,0 +1,16 @@
+Usage: tenets [path] [options]
+       tenets install [path]
+
+Static analysis for SOLID/DRY/KISS/YAGNI violations in TypeScript, JavaScript, Python, and Go codebases.
+'path' defaults to the current directory.
+
+Options:
+  --format <terminal|json>       Output format (default: terminal)
+  --fail-on <info|warning|error> Minimum severity that causes a non-zero exit code (default: warning)
+  --help, -h                     Show this help text
+
+Commands:
+  install [path]  Add AI-agent guidance (AGENTS.md, CLAUDE.md) to a project
+
+Example:
+  tenets ./src --format json --fail-on error

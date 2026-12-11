@@ -1,0 +1,23 @@
+[package]
+name = "tenets-core"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Pure Rust static analysis core for tenets"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip", "unbounded_depth"] }
+indexmap = "2"
+ignore = "0.4.34"
+oxc_allocator = "0.159.0"
+oxc_ast = "0.159.0"
+oxc_ast_visit = "0.159.0"
+oxc_parser = "0.159.0"
+oxc_span = "0.159.0"
+oxc_syntax = "0.159.0"
+rustpython-parser = "0.4.0"
+syn = { version = "2", features = ["full", "visit"] }
+proc-macro2 = { version = "1", features = ["span-locations"] }
+tree-sitter = "0.25.8"
+tree-sitter-go = "0.25.0"

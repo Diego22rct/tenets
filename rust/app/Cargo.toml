@@ -1,0 +1,19 @@
+profile = { release.lto = true, release.codegen-units = 1 }
+dev-dependencies = { trycmd = "1" }
+[package]
+name = "tenets"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Polyglot static analysis CLI for SOLID/DRY/KISS/YAGNI violations"
+rust-version = "1.97"
+
+[[bin]]
+name = "tenets"
+path = "src/main.rs"
+
+[dependencies]
+clap = "4"
+cli-rs = { path = "../cli-rs" }
+
+[workspace]

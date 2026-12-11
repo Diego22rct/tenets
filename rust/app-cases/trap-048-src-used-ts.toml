@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["src/used.ts", "--format", "👍🏽 thumbs"]
+status.code = 1
+fs.sandbox = true
+fs.base = "trap-048-src-used-ts.in"

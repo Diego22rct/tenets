@@ -1,0 +1,5 @@
+bin.name = "index"
+args = ["👨‍👩‍👧 family", "--format", "json"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-217-family.in"
