@@ -37,7 +37,8 @@ jobs:
           cargo clippy --locked --manifest-path rust/tenets-core/Cargo.toml --all-targets -- -D warnings
           cargo clippy --locked --manifest-path rust/app/Cargo.toml --all-targets -- -D warnings
       - run: cargo test --locked --manifest-path rust/tenets-core/Cargo.toml
-      - run: cargo test --locked --manifest-path rust/app/Cargo.toml
+      # Recorded JSON snapshots include escaped Windows temp paths; test portable CLI units here.
+      - run: cargo test --locked --manifest-path rust/app/Cargo.toml --bin tenets
 
       - name: Bump version and tag
         id: bump
