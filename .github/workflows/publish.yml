@@ -259,6 +259,9 @@ jobs:
           pattern: tenets-bin-*
           path: release-input
           merge-multiple: true
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.artifacts_run_id || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Publish root package
         env:
           PACKAGE_VERSION: ${{ needs.stage-packages.outputs.version }}
